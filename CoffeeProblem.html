@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Production Simulator</title>
+
+    <style>
+        :root {
+            --green: #00583D;
+            --gold: #F4C430;
+            --light-green: #F0F7F3;
+            --border: #D9E5DD;
+            --text: #263238;
+            --red: #C62828;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: #FFFFFF;
+            margin: 0;
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .simulator {
+            max-width: 900px;
+            margin: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: var(--green);
+            color: white;
+            padding: 25px;
+            border-bottom: 5px solid var(--gold);
+        }
+
+        .header-label {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 25px;
+            line-height: 1.3;
+            margin: 8px 0;
+        }
+
+        .header p {
+            margin-bottom: 0;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        /* INSTRUCTIONS */
+
+        .instructions {
+            background: #FFF8DE;
+            border-left: 5px solid var(--gold);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        /* PRODUCT CONTROLS */
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--light-green);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-icon {
+            font-size: 48px;
+            margin-bottom: 5px;
+        }
+
+        .product-card h2 {
+            font-size: 19px;
+            color: var(--green);
+            margin: 5px 0;
+        }
+
+        .product-description {
+            font-size: 13px;
+            color: #546E7A;
+            margin: 5px 0;
+        }
+
+        .unit-profit {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .quantity {
+            font-size: 34px;
+            font-weight: bold;
+            color: var(--green);
+            margin: 10px 0;
+        }
+
+        .quantity-unit {
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--green);
+            cursor: pointer;
+            margin: 10px 0;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #546E7A;
+        }
+
+        /* RESOURCE UTILIZATION */
+
+        .section-heading {
+            color: var(--green);
+            font-size: 19px;
+            margin-top: 28px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .resource {
+            margin-bottom: 22px;
+        }
+
+        .resource-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .resource-name {
+            font-weight: bold;
+        }
+
+        .resource-value {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #E0E7E3;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--green);
+            border-radius: 10px;
+            transition: width 0.15s, background 0.15s;
+        }
+
+        .resource-note {
+            font-size: 13px;
+            color: #546E7A;
+            margin-top: 5px;
+        }
+
+        /* RESULTS */
+
+        .results {
+            background: var(--light-green);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .profit-label {
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #546E7A;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .profit-value {
+            font-size: 38px;
+            font-weight: bold;
+            color: var(--green);
+            margin: 0;
+        }
+
+        .status {
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .feasible {
+            background: #D5EFDF;
+            color: #00583D;
+        }
+
+        .infeasible {
+            background: #FFDEDE;
+            color: #B71C1C;
+        }
+
+        .feedback {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        /* BUTTONS */
+
+        .reset-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            border: 2px solid var(--green);
+            border-radius: 5px;
+            color: var(--green);
+            background: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .reset-button:hover {
+            background: var(--light-green);
+        }
+
+        .reset-button:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #B68A00;
+            outline-offset: 3px;
+        }
+
+        /* GUIDE QUESTIONS */
+
+        .guide-questions {
+            margin-top: 25px;
+            background: #FFF8DE;
+            border-left: 5px solid var(--gold);
+            padding: 18px;
+            border-radius: 4px;
+        }
+
+        .guide-questions h2 {
+            font-size: 18px;
+            color: #725800;
+            margin-top: 0;
+        }
+
+        .guide-questions ol {
+            padding-left: 22px;
+            margin-bottom: 0;
+        }
+
+        .guide-questions li {
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+            color: #607D6B;
+            border-top: 1px solid var(--border);
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 520px) {
+            body {
+                padding: 5px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profit-value {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="simulator">
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <p class="header-label">
+            GED0059 | CLASSROOM EXPLORATION
+        </p>
+
+        <h1>Coffee Shop Production Simulator</h1>
+
+        <p>
+            Introduction to Mathematical Methods
+        </p>
+    </header>
+
+    <div class="content">
+
+        <!-- INSTRUCTIONS -->
+
+        <div class="instructions">
+            <strong>Your Challenge</strong>
+
+            <p style="margin-bottom: 0;">
+                Adjust the number of cups of iced coffee
+                and iced chocolate to find the highest
+                possible daily profit without exceeding
+                the available milk and preparation time.
+            </p>
+        </div>
+
+        <!-- PRODUCT SLIDERS -->
+
+        <div class="product-grid">
+
+            <div class="product-card">
+
+                <div class="product-icon" aria-hidden="true">
+                    &#9749;
+                </div>
+
+                <h2>Iced Coffee</h2>
+
+                <p class="product-description">
+                    100 mL milk per cup<br>
+                    4 minutes preparation per cup
+                </p>
+
+                <p class="unit-profit">
+                    Profit: &#8369;40 per cup
+                </p>
+
+                <div class="quantity">
+                    <output id="coffeeQuantity" for="coffeeSlider">0</output>
+                    <span class="quantity-unit">cups</span>
+                </div>
+
+                <label for="coffeeSlider">
+                    Production quantity
+                </label>
+
+                <input
+                    type="range"
+                    id="coffeeSlider"
+                    min="0"
+                    max="60"
+                    step="1"
+                    value="0"
+                    aria-label="Number of cups of iced coffee">
+
+                <div class="range-labels">
+                    <span>0 cups</span>
+                    <span>60 cups</span>
+                </div>
+
+            </div>
+
+            <div class="product-card">
+
+                <div class="product-icon" aria-hidden="true">
+                    &#127851;
+                </div>
+
+                <h2>Iced Chocolate</h2>
+
+                <p class="product-description">
+                    200 mL milk per cup<br>
+                    2 minutes preparation per cup
+                </p>
+
+                <p class="unit-profit">
+                    Profit: &#8369;50 per cup
+                </p>
+
+                <div class="quantity">
+                    <output id="chocolateQuantity" for="chocolateSlider">0</output>
+                    <span class="quantity-unit">cups</span>
+                </div>
+
+                <label for="chocolateSlider">
+                    Production quantity
+                </label>
+
+                <input
+                    type="range"
+                    id="chocolateSlider"
+                    min="0"
+                    max="60"
+                    step="1"
+                    value="0"
+                    aria-label="Number of cups of iced chocolate">
+
+                <div class="range-labels">
+                    <span>0 cups</span>
+                    <span>60 cups</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RESOURCE UTILIZATION -->
+
+        <h2 class="section-heading">
+            Resource Utilization
+        </h2>
+
+        <!-- MILK -->
+
+        <div class="resource">
+
+            <div class="resource-header">
+                <span class="resource-name">
+                    Milk Consumption
+                </span>
+
+                <span class="resource-value" id="milkValue">
+                    8,000 / 8,000 mL
+                </span>
+            </div>
+
+            <div
+                class="progress-track"
+                id="milkTrack"
+                role="progressbar"
+                aria-label="Milk utilization"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="100">
+
+                <div
+                    class="progress-fill"
+                    id="milkBar">
+                </div>
+
+            </div>
+
+            <div class="resource-note" id="milkNote">
+                100% utilized
+            </div>
+
+        </div>
+
+        <!-- PREPARATION TIME -->
+
+        <div class="resource">
+
+            <div class="resource-header">
+
+                <span class="resource-name">
+                    Preparation Time
+                </span>
+
+                <span class="resource-value" id="timeValue">
+                    80 / 200 minutes
+                </span>
+
+            </div>
+
+            <div
+                class="progress-track"
+                id="timeTrack"
+                role="progressbar"
+                aria-label="Preparation time utilization"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="40">
+
+                <div
+                    class="progress-fill"
+                    id="timeBar">
+                </div>
+
+            </div>
+
+            <div class="resource-note" id="timeNote">
+                40% utilized
+            </div>
+
+        </div>
+
+        <!-- RESULTS -->
+
+        <div class="results" aria-live="polite">
+
+            <div class="results-header">
+
+                <div>
+                    <p class="profit-label">
+                        TOTAL DAILY PROFIT
+                    </p>
+
+                    <p class="profit-value" id="profitValue">
+                        &#8369;2,000
+                    </p>
+                </div>
+
+                <span class="status feasible" id="status">
+                    FEASIBLE
+                </span>
+
+            </div>
+
+            <p class="feedback" id="feedback">
+                Your production plan satisfies all
+                resource limitations. Can you find
+                a better combination?
+            </p>
+
+        </div>
+
+        <!-- RESET BUTTON -->
+
+        <button
+            type="button"
+            class="reset-button"
+            id="resetButton">
+
+            &#8635; Reset Production Plan
+
+        </button>
+
+        <!-- GUIDE QUESTIONS -->
+
+        <div class="guide-questions">
+
+            <h2>Guide Questions</h2>
+
+            <ol>
+                <li>
+                    What happens to the total profit when
+                    you increase the production of iced coffee?
+                </li>
+
+                <li>
+                    What happens to milk consumption when
+                    you increase the production of iced chocolate?
+                </li>
+
+                <li>
+                    Can a production plan generate a high
+                    profit but still be infeasible? Explain.
+                </li>
+
+                <li>
+                    Is producing only the beverage with the
+                    higher profit per cup the best decision?
+                </li>
+
+                <li>
+                    What is the highest daily profit you
+                    can obtain without exceeding either
+                    resource limitation?
+                </li>
+
+                <li>
+                    How can you be certain that your
+                    production plan is the best possible
+                    combination?
+                </li>
+            </ol>
+
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        GED0059 — Mathematical Methods<br>
+        Module 1 | Introduction to Linear Programming
+    </footer>
+
+</main>
+
+<script>
+
+    // MODEL PARAMETERS
+
+    const MODEL = {
+        coffeeProfit: 40,
+        chocolateProfit: 50,
+
+        coffeeMilk: 100,
+        chocolateMilk: 200,
+
+        coffeeTime: 4,
+        chocolateTime: 2,
+
+        availableMilk: 8000,
+        availableTime: 200
+    };
+
+    // HTML ELEMENTS
+
+    const coffeeSlider =
+        document.getElementById("coffeeSlider");
+
+    const chocolateSlider =
+        document.getElementById("chocolateSlider");
+
+    const coffeeQuantity =
+        document.getElementById("coffeeQuantity");
+
+    const chocolateQuantity =
+        document.getElementById("chocolateQuantity");
+
+    const profitValue =
+        document.getElementById("profitValue");
+
+    const status =
+        document.getElementById("status");
+
+    const feedback =
+        document.getElementById("feedback");
+
+    // NUMBER FORMATTING
+
+    function formatNumber(value) {
+        return value.toLocaleString("en-PH");
+    }
+
+    // RESOURCE DISPLAY
+
+    function updateResource(
+        used,
+        available,
+        unit,
+        valueId,
+        barId,
+        noteId,
+        trackId
+    ) {
+
+        const percentage = used / available * 100;
+        const exceeded = used > available;
+
+        const value =
+            document.getElementById(valueId);
+
+        const bar =
+            document.getElementById(barId);
+
+        const note =
+            document.getElementById(noteId);
+
+        const track =
+            document.getElementById(trackId);
+
+        // Display resource consumption
+
+        value.textContent =
+            formatNumber(used) + " / " +
+            formatNumber(available) + " " + unit;
+
+        // Limit the visual bar to 100%
+
+        bar.style.width =
+            Math.min(percentage, 100) + "%";
+
+        track.setAttribute(
+            "aria-valuenow",
+            Math.min(percentage, 100).toFixed(1)
+        );
+
+        track.setAttribute(
+            "aria-valuetext",
+            percentage.toFixed(1) + "% utilized"
+        );
+
+        // Change colors when capacity is exceeded
+
+        bar.style.backgroundColor =
+            exceeded ? "#C62828" : "#00583D";
+
+        value.style.color =
+            exceeded ? "#C62828" : "#263238";
+
+        note.style.color =
+            exceeded ? "#C62828" : "#546E7A";
+
+        // Display remaining or excess resources
+
+        if (exceeded) {
+
+            note.textContent =
+                percentage.toFixed(1) +
+                "% utilized | " +
+                formatNumber(used - available) +
+                " " + unit + " over capacity";
+
+        } else {
+
+            note.textContent =
+                percentage.toFixed(1) +
+                "% utilized | " +
+                formatNumber(available - used) +
+                " " + unit + " remaining";
+
+        }
+
+    }
+
+    // MAIN SIMULATOR FUNCTION
+
+    function updateSimulator() {
+
+        // Read decision variable values
+
+        const x = Number(coffeeSlider.value);
+        const y = Number(chocolateSlider.value);
+
+        // Update production quantities
+
+        coffeeQuantity.textContent = x;
+        chocolateQuantity.textContent = y;
+
+        // Calculate resource consumption
+
+        const milkUsed =
+            MODEL.coffeeMilk * x +
+            MODEL.chocolateMilk * y;
+
+        const timeUsed =
+            MODEL.coffeeTime * x +
+            MODEL.chocolateTime * y;
+
+        // Calculate objective function
+
+        const profit =
+            MODEL.coffeeProfit * x +
+            MODEL.chocolateProfit * y;
+
+        // Check feasibility
+
+        const milkFeasible =
+            milkUsed <= MODEL.availableMilk;
+
+        const timeFeasible =
+            timeUsed <= MODEL.availableTime;
+
+        const feasible =
+            milkFeasible && timeFeasible;
+
+        // Update milk utilization
+
+        updateResource(
+            milkUsed,
+            MODEL.availableMilk,
+            "mL",
+            "milkValue",
+            "milkBar",
+            "milkNote",
+            "milkTrack"
+        );
+
+        // Update preparation time utilization
+
+        updateResource(
+            timeUsed,
+            MODEL.availableTime,
+            "minutes",
+            "timeValue",
+            "timeBar",
+            "timeNote",
+            "timeTrack"
+        );
+
+        // Update total profit
+
+        profitValue.textContent =
+            "\u20B1" + formatNumber(profit);
+
+        // Update feasibility status
+
+        if (feasible) {
+
+            status.textContent = "FEASIBLE";
+
+            status.className =
+                "status feasible";
+
+            profitValue.style.color =
+                "#00583D";
+
+            feedback.textContent =
+                "Your production plan satisfies all " +
+                "resource limitations. Can you find " +
+                "a better combination?";
+
+        } else {
+
+            status.textContent = "INFEASIBLE";
+
+            status.className =
+                "status infeasible";
+
+            profitValue.style.color =
+                "#C62828";
+
+            if (!milkFeasible && !timeFeasible) {
+
+                feedback.textContent =
+                    "Your production plan exceeds both " +
+                    "the available milk and preparation time.";
+
+            } else if (!milkFeasible) {
+
+                feedback.textContent =
+                    "Your production plan exceeds the " +
+                    "available milk. Adjust the quantities.";
+
+            } else {
+
+                feedback.textContent =
+                    "Your production plan exceeds the " +
+                    "available preparation time. " +
+                    "Adjust the quantities.";
+
+            }
+
+        }
+
+    }
+
+    // RESET FUNCTION
+
+    function resetSimulator() {
+
+        coffeeSlider.value = 0;
+        chocolateSlider.value = 0;
+
+        updateSimulator();
+
+    }
+
+    // EVENT LISTENERS
+
+    coffeeSlider.addEventListener(
+        "input",
+        updateSimulator
+    );
+
+    chocolateSlider.addEventListener(
+        "input",
+        updateSimulator
+    );
+
+    document
+        .getElementById("resetButton")
+        .addEventListener(
+            "click",
+            resetSimulator
+        );
+
+    // INITIALIZE SIMULATOR
+
+    updateSimulator();
+
+</script>
+
+</body>
+</html>
